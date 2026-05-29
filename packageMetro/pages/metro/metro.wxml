@@ -1,0 +1,132 @@
+<!--
+  地铁图页 - 矢量 Canvas 渲染
+-->
+<view class="container">
+  <view class="header">
+    <view class="city-info">
+      <view class="city-badge">
+        <image class="metro-icon" src="/packageMetro/static/icons/metro.svg" mode="aspectFit"/>
+      </view>
+      <view class="city-text">
+        <text class="city-name">{{cityName}}</text>
+        <text class="line-count">{{lineCount}}条线路 · {{stationCount}}个站点</text>
+      </view>
+    </view>
+    <view class="search-box">
+      <image class="search-icon" src="/packageMetro/static/icons/search.svg" mode="aspectFit"/>
+      <input
+        class="search-input"
+        placeholder="搜索站点名称"
+        placeholder-class="placeholder"
+        value="{{keyword}}"
+        bindinput="onSearchInput"
+      />
+      <view class="clear-btn" wx:if="{{keyword}}" bindtap="onClearSearch">
+        <text class="clear-btn-text">×</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="search-results" wx:if="{{showSearch}}">
+    <view
+      class="result-item"
+      wx:for="{{searchResults}}"
+      wx:key="uid"
+      data-name="{{item.name}}"
+      data-line-id="{{item.lineId}}"
+      bindtap="onStationTap"
+    >
+      <view class="dot" style="background:{{item.lineColor}}"></view>
+      <text class="name">{{item.name}}</text>
+      <text class="line">{{item.lineName}}</text>
+    </view>
+    <view class="no-result" wx:if="{{!searchResults.length}}">未找到「{{keyword}}」相关站点</view>
+  </view>
+
+  <view class="view-mode-bar" wx:if="{{hasPreview}}">
+    <view
+      class="mode-btn {{viewMode === 'preview' ? 'active' : ''}}"
+      data-mode="preview"
+      bindtap="onViewModeChange"
+    >
+      <text>整体图</text>
+    </view>
+    <view
+      class="mode-btn {{viewMode === 'vector' ? 'active' : ''}}"
+      data-mode="vector"
+      bindtap="onViewModeChange"
+    >
+      <text>矢量图</text>
+    </view>
+  </view>
+
+  <scroll-view scroll-x class="line-tabs" wx:if="{{viewMode === 'vector'}}" enhanced show-scrollbar="{{false}}">
+    <view class="tab {{showAllLines ? 'active' : ''}}" bindtap="onShowAll">
+      <text>全部线路</text>
+    </view>
+    <view
+      class="tab {{activeLineIndex === index && !showAllLines ? 'active' : ''}}"
+      wx:for="{{tabLines}}"
+      wx:key="id"
+      data-index="{{index}}"
+      bindtap="onLineSelect"
+    >
+      <view class="tab-dot" style="background:{{item.color}}"></view>
+      <text>{{item.name}}</text>
+    </view>
+  </scroll-view>
+
+  <view class="canvas-wrap">
+    <!-- 整体预览图 -->
+    <view class="preview-layer" wx:if="{{hasPreview && viewMode === 'preview'}}">
+      <movable-area class="preview-area" scale-area>
+        <movable-view
+          class="preview-movable"
+          direction="all"
+          scale
+          scale-min="0.4"
+          scale-max="3"
+          scale-value="{{previewScale}}"
+          bindscale="onPreviewScale"
+        >
+          <image class="preview-image" src="{{previewImage}}" mode="widthFix"/>
+        </movable-view>
+      </movable-area>
+    </view>
+
+    <!-- 矢量 Canvas：仅在矢量模式下挂载，避免隐藏时尺寸为 0 -->
+    <view class="vector-layer" wx:if="{{viewMode === 'vector' && mapDataReady}}">
+      <canvas
+        id="metroCanvas"
+        class="metro-canvas"
+        type="2d"
+        disable-scroll
+        bindtouchstart="onTouchStart"
+        bindtouchmove="onTouchMove"
+        bindtouchend="onTouchEnd"
+      ></canvas>
+      <view class="loading-badge" wx:if="{{!mapReady}}">
+        <view class="loading-dot"></view>
+        <text class="loading-badge-text">加载矢量线路图</text>
+      </view>
+    </view>
+
+    <view class="canvas-hint" wx:if="{{!showSearch && (viewMode === 'preview' || mapReady)}}">
+      <text class="canvas-hint-text">{{viewMode === 'preview' ? '双指缩放 · 拖动查看' : '双指缩放 · 拖动平移'}}</text>
+    </view>
+  </view>
+
+  <view class="controls" wx:if="{{viewMode === 'vector'}}">
+    <view class="control-btn" bindtap="onZoomIn">
+      <image class="control-btn-icon" src="/packageMetro/static/icons/zoom-in.svg" mode="aspectFit"/>
+    </view>
+    <view class="scale-badge">{{scale}}%</view>
+    <view class="control-btn" bindtap="onZoomOut">
+      <image class="control-btn-icon" src="/packageMetro/static/icons/zoom-out.svg" mode="aspectFit"/>
+    </view>
+    <view class="control-btn reset" bindtap="onResetView">
+      <image class="control-btn-icon reset-btn-icon" src="/packageMetro/static/icons/reset.svg" mode="aspectFit"/>
+      <text class="reset-btn-text">复位</text>
+    </view>
+  </view>
+</view>

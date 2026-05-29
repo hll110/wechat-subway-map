@@ -1,11 +1,51 @@
 {
   "pages": [
-    "pages/index/index",
-    "pages/metro/metro"
+    "pages/index/index"
   ],
+  "subPackages": [
+    {
+      "root": "packageMetro",
+      "name": "metro",
+      "entry": "entry.js",
+      "pages": [
+        "pages/metro/metro"
+      ]
+    },
+    {
+      "root": "packageMetroAssetsA",
+      "name": "metroAssetsA",
+      "entry": "entry.js",
+      "pages": [
+        "pages/placeholder/placeholder"
+      ]
+    },
+    {
+      "root": "packageMetroAssetsB",
+      "name": "metroAssetsB",
+      "entry": "entry.js",
+      "pages": [
+        "pages/placeholder/placeholder"
+      ]
+    },
+    {
+      "root": "packageMetroAssetsC",
+      "name": "metroAssetsC",
+      "entry": "entry.js",
+      "pages": [
+        "pages/placeholder/placeholder"
+      ]
+    }
+  ],
+  "preloadRule": {
+    "pages/index/index": {
+      "network": "all",
+      "packages": ["metro"]
+    }
+  },
+  "lazyCodeLoading": "requiredComponents",
   "window": {
     "backgroundTextStyle": "light",
-    "navigationBarBackgroundColor": "#2581D3",
+    "navigationBarBackgroundColor": "#0F172A",
     "navigationBarTitleText": "地铁线路图",
     "navigationBarTextStyle": "white"
   },

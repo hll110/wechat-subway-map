@@ -1,0 +1,13 @@
+# Cursor / IDE
+.cursor/
+
+# Python cache (ui-ux skill scripts)
+__pycache__/
+*.pyc
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Dev scripts (not needed in mini program package)
+scripts/
