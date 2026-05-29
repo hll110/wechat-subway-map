@@ -1,0 +1,121 @@
+<!--
+  炸金花游戏页面
+-->
+<view class="game-container">
+  <!-- 顶部信息 -->
+  <view class="top-bar">
+    <text class="title">炸金花</text>
+    <text class="pot-text" wx:if="{{gameState === 'playing' || gameState === 'showdown'}}">底池: {{pot}}</text>
+  </view>
+
+  <!-- 对手区域 -->
+  <view class="opponents">
+    <view class="player-box {{currentPlayer === item.id && gameState === 'playing' ? 'active' : ''}} {{item.folded ? 'folded' : ''}}"
+          wx:for="{{players}}" wx:key="id" wx:if="{{item.id !== 0}}">
+      <view class="player-header">
+        <text class="player-name">{{item.name}}</text>
+        <text class="player-chips">💰{{item.chips}}</text>
+      </view>
+      <!-- AI手牌（背面） -->
+      <view class="ai-cards" wx:if="{{!item.folded && gameState === 'playing' && item.cards.length > 0}}">
+        <view class="card back" wx:for="{{3}}" wx:for-item="c" wx:key="*this">?</view>
+      </view>
+      <!-- 结算时显示AI手牌 -->
+      <view class="ai-cards" wx:if="{{gameState === 'showdown' && !item.folded && item.displayCards}}">
+        <view class="card front" wx:for="{{item.displayCards}}" wx:for-item="card" wx:key="index"
+              style="color: {{card.color}}">
+          <text class="card-rank">{{card.rank}}</text>
+          <text class="card-suit">{{card.suit}}</text>
+        </view>
+      </view>
+      <view class="player-status">
+        <text wx:if="{{item.folded}}" class="status-fold">已弃牌</text>
+        <text wx:elif="{{item.looked}}" class="status-look">已看牌</text>
+        <text wx:else class="status-men">闷牌</text>
+      </view>
+      <view class="player-bet" wx:if="{{item.bet > 0}}">下注: {{item.bet}}</view>
+      <!-- 倒计时 -->
+      <view class="countdown" wx:if="{{currentPlayer === item.id && gameState === 'playing'}}">
+        <text>{{countdown}}s</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 玩家手牌区域 -->
+  <view class="my-cards-area" wx:if="{{gameState === 'playing' || gameState === 'showdown'}}">
+    <view class="my-cards">
+      <view class="card {{item.show ? 'front' : 'back'}}"
+            wx:for="{{playerCards}}" wx:key="rank"
+            style="color: {{item.color}}">
+        <block wx:if="{{item.show}}">
+          <text class="card-rank">{{item.rank}}</text>
+          <text class="card-suit">{{item.suit}}</text>
+        </block>
+        <block wx:else>
+          <text class="card-back-text">?</text>
+        </block>
+      </view>
+    </view>
+    <view class="my-info">
+      <text class="my-name">你</text>
+      <text class="my-chips">💰 {{players[0].chips}}</text>
+      <text class="my-status" wx:if="{{hasLooked}}">已看牌</text>
+      <text class="my-status men" wx:else>闷牌中</text>
+    </view>
+  </view>
+
+  <!-- 操作按钮 -->
+  <view class="actions" wx:if="{{gameState === 'playing' && currentPlayer === 0 && !players[0].folded}}">
+    <view class="action-row" wx:if="{{!showCompareSelect}}">
+      <view class="btn btn-look" wx:if="{{!hasLooked}}" bindtap="playerLook">看牌</view>
+      <view class="btn btn-call" bindtap="playerCall">
+        {{hasLooked ? '跟注' : '闷跟'}}
+      </view>
+      <view class="btn btn-raise" bindtap="playerRaise">
+        {{hasLooked ? '加注' : '闷加'}}
+      </view>
+      <view class="btn btn-compare" wx:if="{{hasLooked}}" bindtap="showCompare">比牌</view>
+      <view class="btn btn-fold" bindtap="playerFold">弃牌</view>
+    </view>
+    <!-- 比牌选择 -->
+    <view class="compare-select" wx:if="{{showCompareSelect}}">
+      <text class="compare-title">选择比牌对手</text>
+      <view class="compare-targets">
+        <view class="btn btn-target" wx:for="{{players}}" wx:key="id"
+              wx:if="{{item.id !== 0 && !item.folded}}"
+              data-id="{{item.id}}" bindtap="onCompareSelect">
+          {{item.name}}
+        </view>
+      </view>
+      <view class="btn btn-cancel" bindtap="cancelCompare">取消</view>
+    </view>
+  </view>
+
+  <!-- 等待开始 -->
+  <view class="actions" wx:if="{{gameState === 'waiting'}}">
+    <view class="start-area">
+      <text class="start-tip">炸金花 · 单机版</text>
+      <text class="start-desc">你 vs 电脑A vs 电脑B</text>
+      <text class="start-desc">每人初始1000筹码</text>
+      <view class="btn btn-start" bindtap="startRound">开始游戏</view>
+    </view>
+  </view>
+
+  <!-- 结算 -->
+  <view class="actions" wx:if="{{gameState === 'showdown'}}">
+    <view class="btn btn-next" bindtap="nextRound">下一局</view>
+  </view>
+
+  <!-- 游戏结束 -->
+  <view class="actions" wx:if="{{gameState === 'gameOver'}}">
+    <view class="game-over">
+      <text class="game-over-text">游戏结束</text>
+      <view class="btn btn-start" bindtap="restart">重新开始</view>
+    </view>
+  </view>
+
+  <!-- 操作日志 -->
+  <view class="log-area">
+    <view class="log-item" wx:for="{{logs}}" wx:key="*this">{{item}}</view>
+  </view>
+</view>

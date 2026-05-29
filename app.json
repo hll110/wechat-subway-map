@@ -1,0 +1,30 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/metro/metro",
+    "pages/game/game"
+  ],
+  "window": {
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#2581D3",
+    "navigationBarTitleText": "地铁线路图",
+    "navigationBarTextStyle": "white"
+  },
+  "tabBar": {
+    "color": "#999",
+    "selectedColor": "#2581D3",
+    "backgroundColor": "#fff",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "地铁图"
+      },
+      {
+        "pagePath": "pages/game/game",
+        "text": "炸金花"
+      }
+    ]
+  },
+  "sitemapLocation": "sitemap.json"
+}

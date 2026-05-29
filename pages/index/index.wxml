@@ -1,0 +1,62 @@
+<!--
+  城市列表页 - 热门城市 + 省份分类 + 搜索
+-->
+<view class="container">
+  <!-- 搜索栏 -->
+  <view class="search-bar">
+    <view class="search-box">
+      <text class="icon">🔍</text>
+      <input class="input" placeholder="搜索城市" value="{{keyword}}" bindinput="onSearchInput" />
+      <view class="clear" wx:if="{{keyword}}" bindtap="onClearSearch">×</view>
+    </view>
+  </view>
+
+  <!-- 搜索结果 -->
+  <view wx:if="{{showSearch}}" class="search-panel">
+    <view class="city-item" wx:for="{{searchResults}}" wx:key="id"
+          data-id="{{item.id}}" data-name="{{item.name}}" bindtap="onCityTap">
+      <view class="color-dot" style="background:{{item.color}}"></view>
+      <view class="info">
+        <text class="name">{{item.name}}</text>
+        <text class="province">{{item.province}}</text>
+      </view>
+      <text class="count">{{item.lineCount}}条线路</text>
+    </view>
+    <view class="empty" wx:if="{{!searchResults.length}}">未找到相关城市</view>
+  </view>
+
+  <!-- 主内容 -->
+  <view wx:else>
+    <!-- 热门城市 -->
+    <view class="section">
+      <view class="section-title">热门城市</view>
+      <view class="hot-grid">
+        <view class="hot-item" wx:for="{{hotCities}}" wx:key="id"
+              data-id="{{item.id}}" data-name="{{item.name}}" bindtap="onCityTap">
+          <view class="hot-dot" style="background:{{item.color}}"></view>
+          <text class="hot-name">{{item.name}}</text>
+          <text class="hot-lines">{{item.lineCount}}线</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 按省份 -->
+    <view class="section">
+      <view class="section-title">全部城市（按省份）</view>
+      <view wx:for="{{cityGroups}}" wx:key="province" class="group">
+        <view class="group-header">
+          <text class="group-name">{{item.province}}</text>
+          <text class="group-count">{{item.cities.length}}城</text>
+        </view>
+        <view class="city-item" wx:for="{{item.cities}}" wx:for-item="city" wx:key="id"
+              data-id="{{city.id}}" data-name="{{city.name}}" bindtap="onCityTap">
+          <view class="color-dot" style="background:{{city.color}}"></view>
+          <view class="info">
+            <text class="name">{{city.name}}</text>
+          </view>
+          <text class="count">{{city.lineCount}}条线路</text>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>
